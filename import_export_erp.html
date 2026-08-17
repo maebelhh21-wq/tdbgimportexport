@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Import & Export Operations ERP</title>
+<style>
+:root{
+  --bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#718096;--line:#e6eaf0;
+  --primary:#2563eb;--primary2:#1d4ed8;--green:#16a34a;--orange:#ea580c;
+  --red:#dc2626;--yellow:#ca8a04;--sidebar:#111827;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select{font:inherit}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--sidebar);color:#fff;padding:20px 14px;position:fixed;left:0;top:0;bottom:0}
+.logo{font-size:20px;font-weight:800;padding:8px 12px 24px}
+.logo span{color:#60a5fa}
+.nav{display:grid;gap:5px}
+.nav button{border:0;background:transparent;color:#cbd5e1;text-align:left;padding:12px 14px;border-radius:8px;cursor:pointer;width:100%}
+.nav button:hover,.nav button.active{background:#1e293b;color:#fff}
+.main{margin-left:245px;width:calc(100% - 245px)}
+.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:10}
+.topbar h1{font-size:21px;margin:0}
+.user{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.avatar{width:36px;height:36px;border-radius:50%;background:#dbeafe;color:#1d4ed8;display:grid;place-items:center;font-weight:700}
+.content{padding:26px}
+.page{display:none}.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.kpi-label{color:var(--muted);font-size:13px}.kpi-value{font-size:28px;font-weight:800;margin-top:8px}
+.kpi-note{font-size:12px;margin-top:7px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:20px;overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:17px 18px;border-bottom:1px solid var(--line)}
+.panel-head h2{font-size:16px;margin:0}.panel-body{padding:18px}
+.btn{border:0;border-radius:8px;padding:9px 13px;cursor:pointer;font-weight:600}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary2)}
+.btn-light{background:#f1f5f9;color:#334155}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+input,select{border:1px solid #d8dee8;background:#fff;border-radius:8px;padding:10px 12px;outline:none}
+input:focus,select:focus{border-color:var(--primary)}
+.search{min-width:250px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);font-size:13px}
+th{background:#f8fafc;color:#64748b;font-weight:700}
+tr:hover td{background:#fafcff}
+.badge{display:inline-flex;align-items:center;padding:5px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.blue{background:#dbeafe;color:#1d4ed8}.green{background:#dcfce7;color:#15803d}
+.orange{background:#ffedd5;color:#c2410c}.red{background:#fee2e2;color:#b91c1c}
+.yellow{background:#fef9c3;color:#a16207}.gray{background:#f1f5f9;color:#475569}
+.progress{height:7px;background:#edf2f7;border-radius:10px;overflow:hidden}.progress i{display:block;height:100%;background:var(--primary);border-radius:10px}
+.task{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}.task-title{font-weight:650;font-size:13px}.task-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.priority{font-size:11px;font-weight:700}
+.timeline{display:grid;gap:0}
+.event{display:grid;grid-template-columns:105px 20px 1fr;min-height:65px}
+.event .date{font-size:12px;color:var(--muted)}.dot{width:10px;height:10px;border-radius:50%;background:var(--primary);margin-top:4px;position:relative}
+.dot:after{content:"";position:absolute;width:1px;height:58px;background:#dbe3ef;left:4px;top:10px}.event:last-child .dot:after{display:none}
+.event-text{font-size:13px}.event-text strong{display:block;margin-bottom:3px}
+.statusbar{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.48);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.show{display:flex}.modal-box{background:#fff;width:min(760px,100%);max-height:90vh;overflow:auto;border-radius:14px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px;border-bottom:1px solid var(--line)}
+.modal-head h2{margin:0;font-size:18px}.close{border:0;background:#f1f5f9;border-radius:50%;width:34px;height:34px;cursor:pointer}
+.form{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:700;color:#475569}
+.form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;margin-top:5px}
+.detail{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.detail-box{background:#f8fafc;border-radius:8px;padding:12px}.detail-box small{color:var(--muted);display:block;font-size:11px}.detail-box strong{display:block;margin-top:5px;font-size:13px}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{width:68px}.logo{font-size:0}.logo span{font-size:18px}.nav button{font-size:0;text-align:center}.main{margin-left:68px;width:calc(100% - 68px)}.content{padding:16px}.cards{grid-template-columns:1fr 1fr}.detail{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}.field.full{grid-column:auto}.topbar{padding:0 16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">TRADE<span>ERP</span></div>
+  <nav class="nav">
+    <button class="active" data-page="dashboard">📊 Dashboard</button>
+    <button data-page="shipments">🚢 Shipments</button>
+    <button data-page="tasks">✅ Tasks</button>
+    <button data-page="documents">📄 Documents</button>
+    <button data-page="tracking">📍 Tracking</button>
+    <button data-page="reports">📈 Reports</button>
+  </nav>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <h1 id="pageTitle">Import & Export Operations</h1>
+  <div class="user"><span>Operations Manager</span><div class="avatar">OM</div></div>
+</header>
+
+<div class="content">
+<section id="dashboard" class="page active">
+  <div class="cards">
+    <div class="card"><div class="kpi-label">Active Shipments</div><div class="kpi-value" id="kActive">6</div><div class="kpi-note">Imports & exports</div></div>
+    <div class="card"><div class="kpi-label">In Transit</div><div class="kpi-value">3</div><div class="kpi-note">Currently moving</div></div>
+    <div class="card"><div class="kpi-label">At Port / Customs</div><div class="kpi-value">2</div><div class="kpi-note">Requires attention</div></div>
+    <div class="card"><div class="kpi-label">Overdue Tasks</div><div class="kpi-value" id="kOverdue">2</div><div class="kpi-note">Need action</div></div>
+    <div class="card"><div class="kpi-label">Due Today</div><div class="kpi-value" id="kToday">3</div><div class="kpi-note">Across all shipments</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-head"><h2>Active Shipments</h2><button class="btn btn-primary" onclick="openShipmentModal()">+ Shipment</button></div>
+      <div class="panel-body">
+        <div class="toolbar">
+          <input id="dashSearch" class="search" placeholder="Search shipment, route, supplier..." oninput="renderShipments('dashTable', this.value)">
+        </div>
+        <div style="overflow:auto">
+        <table><thead><tr><th>ID</th><th>Type</th><th>Route</th><th>Status</th><th>Progress</th><th>ETA</th></tr></thead>
+        <tbody id="dashTable"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Upcoming Tasks</h2><button class="btn btn-light" onclick="showPage('tasks')">View all</button></div>
+      <div class="panel-body" id="dashboardTasks"></div>
+    </div>
+  </div>
+</section>
+
+<section id="shipments" class="page">
+  <div class="panel">
+    <div class="panel-head"><h2>All Shipments</h2><button class="btn btn-primary" onclick="openShipmentModal()">+ Create Shipment</button></div>
+    <div class="panel-body">
+      <div class="toolbar">
+        <input id="shipmentSearch" class="search" placeholder="Search..." oninput="renderShipments('shipmentTable', this.value)">
+        <select id="typeFilter" onchange="renderShipments('shipmentTable', document.getElementById('shipmentSearch').value)"><option value="">All Types</option><option>Import</option><option>Export</option></select>
+        <select id="statusFilter" onchange="renderShipments('shipmentTable', document.getElementById('shipmentSearch').value)"><option value="">All Statuses</option><option>Production</option><option>Ready to Ship</option><option>In Transit</option><option>At Port</option><option>Customs</option><option>Completed</option></select>
+      </div>
+      <div style="overflow:auto"><table><thead><tr><th>ID</th><th>Type</th><th>Supplier / Customer</th><th>Route</th><th>ETD</th><th>ETA</th><th>Status</th><th>Progress</th><th></th></tr></thead><tbody id="shipmentTable"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section id="tasks" class="page">
+  <div class="panel">
+    <div class="panel-head"><h2>Task Management</h2><button class="btn btn-primary" onclick="openTaskModal()">+ Create Task</button></div>
+    <div class="panel-body">
+      <div class="toolbar">
+        <input id="taskSearch" class="search" placeholder="Search task or shipment..." oninput="renderTasks()">
+        <select id="taskStatus" onchange="renderTasks()"><option value="">All Statuses</option><option>Not Started</option><option>In Progress</option><option>Waiting</option><option>Completed</option><option>Overdue</option></select>
+        <select id="taskPriority" onchange="renderTasks()"><option value="">All Priorities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+      </div>
+      <div style="overflow:auto"><table><thead><tr><th>Task</th><th>Shipment</th><th>Assigned To</th><th>Due Date</th><th>Priority</th><th>Status</th><th></th></tr></thead><tbody id="taskTable"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section id="documents" class="page">
+  <div class="panel">
+    <div class="panel-head"><h2>Shipment Documents</h2><button class="btn btn-primary" onclick="alert('Document upload interface can be connected to your backend.')">+ Upload Document</button></div>
+    <div class="panel-body">
+      <table><thead><tr><th>Document</th><th>Shipment</th><th>Document No.</th><th>Uploaded By</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody id="documentTable"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section id="tracking" class="page">
+  <div class="panel">
+    <div class="panel-head"><h2>Shipment Tracking</h2></div>
+    <div class="panel-body">
+      <div class="toolbar"><select id="trackingSelect" onchange="renderTracking()"></select></div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </div>
+</section>
+
+<section id="reports" class="page">
+  <div class="cards">
+    <div class="card"><div class="kpi-label">Import Value</div><div class="kpi-value">$185K</div></div>
+    <div class="card"><div class="kpi-label">Export Value</div><div class="kpi-value">$92K</div></div>
+    <div class="card"><div class="kpi-label">Completed</div><div class="kpi-value">18</div></div>
+    <div class="card"><div class="kpi-label">Delayed</div><div class="kpi-value">2</div></div>
+    <div class="card"><div class="kpi-label">On Time</div><div class="kpi-value">91%</div></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h2>Operational Summary</h2></div><div class="panel-body">
+    <p style="color:#64748b">This prototype is ready to connect to your ERP backend/database. The shipment, task, document, tracking and reporting structures are separated so each shipment can have its own operational history.</p>
+  </div></div>
+</section>
+</div>
+</main>
+</div>
+
+<div class="modal" id="shipmentModal">
+<div class="modal-box">
+  <div class="modal-head"><h2>Create Shipment</h2><button class="close" onclick="closeModal('shipmentModal')">×</button></div>
+  <form class="form" onsubmit="createShipment(event)">
+    <div class="field"><label>Shipment Type</label><select id="sType"><option>Import</option><option>Export</option></select></div>
+    <div class="field"><label>Supplier / Customer</label><input id="sParty" required placeholder="Company name"></div>
+    <div class="field"><label>Origin</label><input id="sOrigin" required placeholder="e.g. Ningbo, China"></div>
+    <div class="field"><label>Destination</label><input id="sDestination" required placeholder="e.g. Addis Ababa, Ethiopia"></div>
+    <div class="field"><label>ETD</label><input id="sETD" type="date" required></div>
+    <div class="field"><label>ETA</label><input id="sETA" type="date" required></div>
+    <div class="field"><label>Status</label><select id="sStatus"><option>Production</option><option>Ready to Ship</option><option>In Transit</option><option>At Port</option><option>Customs</option><option>Completed</option></select></div>
+    <div class="field"><label>Responsible Person</label><input id="sResponsible" placeholder="Employee"></div>
+    <div class="field full"><label>Product / Description</label><input id="sProduct" placeholder="Cargo description"></div>
+    <div class="form-actions"><button type="button" class="btn btn-light" onclick="closeModal('shipmentModal')">Cancel</button><button class="btn btn-primary">Create Shipment</button></div>
+  </form>
+</div>
+</div>
+
+<div class="modal" id="taskModal">
+<div class="modal-box">
+  <div class="modal-head"><h2>Create Task</h2><button class="close" onclick="closeModal('taskModal')">×</button></div>
+  <form class="form" onsubmit="createTask(event)">
+    <div class="field full"><label>Task Name</label><input id="tName" required placeholder="e.g. Obtain original Bill of Lading"></div>
+    <div class="field"><label>Shipment</label><select id="tShipment"></select></div>
+    <div class="field"><label>Assigned To</label><input id="tAssignee" required placeholder="Employee"></div>
+    <div class="field"><label>Due Date</label><input id="tDue" type="date" required></div>
+    <div class="field"><label>Priority</label><select id="tPriority"><option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+    <div class="field"><label>Status</label><select id="tStatus"><option>Not Started</option><option>In Progress</option><option>Waiting</option><option>Completed</option></select></div>
+    <div class="field full"><label>Description</label><input id="tDesc" placeholder="Task details"></div>
+    <div class="form-actions"><button type="button" class="btn btn-light" onclick="closeModal('taskModal')">Cancel</button><button class="btn btn-primary">Create Task</button></div>
+  </form>
+</div>
+</div>
+
+<div class="modal" id="detailModal">
+<div class="modal-box">
+  <div class="modal-head"><h2 id="detailTitle">Shipment</h2><button class="close" onclick="closeModal('detailModal')">×</button></div>
+  <div class="panel-body" id="detailBody"></div>
+</div>
+</div>
+
+<script>
+let shipments=[
+ {id:"IMP-001",type:"Import",party:"ABC Packaging Co.",origin:"Ningbo, China",destination:"Addis Ababa, Ethiopia",etd:"2026-08-20",eta:"2026-09-15",status:"In Transit",progress:65,responsible:"John",product:"BOPP Film"},
+ {id:"IMP-002",type:"Import",party:"Global Paper Ltd.",origin:"Mumbai, India",destination:"Addis Ababa, Ethiopia",etd:"2026-08-25",eta:"2026-09-20",status:"At Port",progress:76,responsible:"Sara",product:"FBB Paper"},
+ {id:"EXP-003",type:"Export",party:"Dubai Trading LLC",origin:"Addis Ababa, Ethiopia",destination:"Jebel Ali, UAE",etd:"2026-08-18",eta:"2026-08-25",status:"Customs",progress:70,responsible:"Daniel",product:"Ethiopian Coffee"},
+ {id:"IMP-004",type:"Import",party:"Turkey Industrial",origin:"Istanbul, Turkey",destination:"Addis Ababa, Ethiopia",etd:"2026-09-02",eta:"2026-09-28",status:"Production",progress:20,responsible:"John",product:"Industrial Equipment"},
+ {id:"EXP-005",type:"Export",party:"Saudi Foods",origin:"Addis Ababa, Ethiopia",destination:"Jeddah, Saudi Arabia",etd:"2026-08-27",eta:"2026-09-04",status:"Ready to Ship",progress:42,responsible:"Michael",product:"Coffee Beans"},
+ {id:"IMP-006",type:"Import",party:"China Flexo Machinery",origin:"Shanghai, China",destination:"Addis Ababa, Ethiopia",etd:"2026-08-29",eta:"2026-09-25",status:"In Transit",progress:58,responsible:"Sara",product:"Printing Machinery"}
+];
+
+let tasks=[
+ {id:1,name:"Obtain commercial invoice",shipment:"IMP-001",assignee:"John",due:"2026-08-18",priority:"High",status:"Completed",desc:"Verify supplier invoice."},
+ {id:2,name:"Confirm vessel booking",shipment:"IMP-002",assignee:"Sara",due:"2026-08-17",priority:"Critical",status:"In Progress",desc:"Confirm vessel and container allocation."},
+ {id:3,name:"Submit customs documents",shipment:"EXP-003",assignee:"Daniel",due:"2026-08-17",priority:"High",status:"Not Started",desc:"Submit export customs package."},
+ {id:4,name:"Arrange inland transport",shipment:"IMP-001",assignee:"Michael",due:"2026-09-14",priority:"Medium",status:"Not Started",desc:"Book truck from Djibouti."},
+ {id:5,name:"Verify Bill of Lading",shipment:"IMP-004",assignee:"John",due:"2026-09-10",priority:"High",status:"Waiting",desc:"Review BL against invoice and packing list."},
+ {id:6,name:"Prepare certificate of origin",shipment:"EXP-005",assignee:"Daniel",due:"2026-08-20",priority:"Medium",status:"Not Started",desc:"Prepare export certificate."}
+];
+
+const docs=[
+ ["Commercial Invoice","IMP-001","INV-45892","John","Verified","2026-08-16"],
+ ["Packing List","IMP-001","PL-45892","John","Verified","2026-08-16"],
+ ["Bill of Lading","IMP-002","BL-88217","Sara","Pending Verification","2026-08-17"],
+ ["Certificate of Origin","EXP-003","CO-33218","Daniel","Verified","2026-08-15"],
+ ["Export Customs Declaration","EXP-003","ECD-5512","Daniel","Pending","2026-08-17"],
+ ["Proforma Invoice","IMP-004","PI-77901","John","Verified","2026-08-12"]
+];
+
+const timelineData={
+ "IMP-001":[["15 Aug","Purchase Order","PO created and approved."],["16 Aug","Supplier Confirmation","Supplier confirmed cargo."],["18 Aug","Cargo Loaded","Container loaded."],["20 Aug","Vessel Departed","Shipment departed Ningbo."],["15 Sep","ETA","Expected arrival."]],
+ "IMP-002":[["12 Aug","Booking","Vessel booking requested."],["15 Aug","Container","Container received at port."],["17 Aug","At Port","Cargo waiting for vessel."],["20 Aug","ETD","Expected departure."]],
+ "EXP-003":[["12 Aug","Order","Export order confirmed."],["14 Aug","Documentation","Export documents prepared."],["16 Aug","Customs","Customs declaration submitted."],["18 Aug","ETD","Expected departure."]],
+ "IMP-004":[["10 Aug","Purchase Order","PO approved."],["13 Aug","Production","Supplier started production."],["02 Sep","Cargo Ready","Expected cargo readiness."]]
+};
+
+function badge(text){
+ const cls={ "In Transit":"blue","At Port":"orange","Customs":"yellow","Production":"gray","Ready to Ship":"blue","Completed":"green","Not Started":"gray","In Progress":"blue","Waiting":"orange","Overdue":"red","Critical":"red","High":"orange","Medium":"yellow","Low":"green"}[text]||"gray";
+ return `<span class="badge ${cls}">${text}</span>`;
+}
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ const titles={dashboard:"Import & Export Operations",shipments:"Shipment Management",tasks:"Task Management",documents:"Shipment Documents",tracking:"Shipment Tracking",reports:"Reports"};
+ document.getElementById("pageTitle").textContent=titles[id];
+ if(id==="shipments")renderShipments("shipmentTable");
+ if(id==="tasks")renderTasks();
+ if(id==="documents")renderDocuments();
+ if(id==="tracking"){populateTracking();renderTracking();}
+}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+
+function renderShipments(target="shipmentTable",search=""){
+ let type=document.getElementById("typeFilter")?.value||"";
+ let status=document.getElementById("statusFilter")?.value||"";
+ const q=(search||"").toLowerCase();
+ const list=shipments.filter(s=>(!type||s.type===type)&&(!status||s.status===status)&&(!q||Object.values(s).join(" ").toLowerCase().includes(q)));
+ const body=document.getElementById(target);
+ if(target==="dashTable"){
+   body.innerHTML=list.map(s=>`<tr onclick="openDetail('${s.id}')" style="cursor:pointer"><td><b>${s.id}</b></td><td>${s.type}</td><td>${s.origin.split(",")[0]} → ${s.destination.split(",")[0]}</td><td>${badge(s.status)}</td><td style="min-width:120px"><div class="progress"><i style="width:${s.progress}%"></i></div><small>${s.progress}%</small></td><td>${s.eta}</td></tr>`).join("");
+ }else{
+   body.innerHTML=list.map(s=>`<tr><td><b>${s.id}</b></td><td>${s.type}</td><td>${s.party}</td><td>${s.origin.split(",")[0]} → ${s.destination.split(",")[0]}</td><td>${s.etd}</td><td>${s.eta}</td><td>${badge(s.status)}</td><td style="min-width:120px"><div class="progress"><i style="width:${s.progress}%"></i></div><small>${s.progress}%</small></td><td><button class="btn btn-light" onclick="openDetail('${s.id}')">View</button></td></tr>`).join("");
+ }
+ if(!body.innerHTML)body.innerHTML=`<tr><td colspan="10" class="empty">No shipments found.</td></tr>`;
+}
+function renderTasks(){
+ const q=(document.getElementById("taskSearch")?.value||"").toLowerCase();
+ const st=document.getElementById("taskStatus")?.value||"", pr=document.getElementById("taskPriority")?.value||"";
+ const today="2026-08-17";
+ const list=tasks.map(t=>({...t,computed:(t.status!=="Completed"&&t.due<today)?"Overdue":t.status})).filter(t=>(!q||(t.name+" "+t.shipment+" "+t.assignee).toLowerCase().includes(q))&&(!st||t.computed===st)&&(!pr||t.priority===pr));
+ document.getElementById("taskTable").innerHTML=list.map(t=>`<tr><td><b>${t.name}</b><div class="task-meta">${t.desc||""}</div></td><td>${t.shipment}</td><td>${t.assignee}</td><td>${t.due}</td><td>${badge(t.priority)}</td><td>${badge(t.computed)}</td><td><button class="btn btn-light" onclick="completeTask(${t.id})">${t.status==="Completed"?"Completed":"Mark Done"}</button></td></tr>`).join("")||`<tr><td colspan="7" class="empty">No tasks found.</td></tr>`;
+ renderDashboardTasks();
+}
+function renderDashboardTasks(){
+ const today="2026-08-17";
+ const list=tasks.filter(t=>t.status!=="Completed").slice(0,5);
+ document.getElementById("dashboardTasks").innerHTML=list.map(t=>`<div class="task"><div><div class="task-title">${t.name}</div><div class="task-meta">${t.shipment} · ${t.assignee} · Due ${t.due}</div></div><div>${badge((t.status!=="Completed"&&t.due<today)?"Overdue":t.priority)}</div></div>`).join("");
+}
+function completeTask(id){const t=tasks.find(x=>x.id===id);if(t){t.status="Completed";renderTasks();}}
+function renderDocuments(){document.getElementById("documentTable").innerHTML=docs.map(d=>`<tr><td><b>${d[0]}</b></td><td>${d[1]}</td><td>${d[2]}</td><td>${d[3]}</td><td>${badge(d[4])}</td><td>${d[5]}</td></tr>`).join("");}
+function populateTracking(){const s=document.getElementById("trackingSelect");s.innerHTML=shipments.map(x=>`<option value="${x.id}">${x.id} — ${x.product}</option>`).join("");}
+function renderTracking(){const id=document.getElementById("trackingSelect").value;const data=timelineData[id]||[["Today","Shipment Created","No tracking events have been added yet."]];document.getElementById("timeline").innerHTML=data.map(e=>`<div class="event"><div class="date">${e[0]}</div><div class="dot"></div><div class="event-text"><strong>${e[1]}</strong>${e[2]}</div></div>`).join("");}
+function openShipmentModal(){document.getElementById("shipmentModal").classList.add("show")}
+function openTaskModal(){document.getElementById("tShipment").innerHTML=shipments.map(s=>`<option>${s.id}</option>`).join("");document.getElementById("taskModal").classList.add("show")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function createShipment(e){
+ e.preventDefault();
+ const n=shipments.length+1;
+ const s={id:document.getElementById("sType").value==="Import"?`IMP-${String(n).padStart(3,"0")}`:`EXP-${String(n).padStart(3,"0")}`,type:document.getElementById("sType").value,party:document.getElementById("sParty").value,origin:document.getElementById("sOrigin").value,destination:document.getElementById("sDestination").value,etd:document.getElementById("sETD").value,eta:document.getElementById("sETA").value,status:document.getElementById("sStatus").value,progress:5,responsible:document.getElementById("sResponsible").value||"Unassigned",product:document.getElementById("sProduct").value||"General Cargo"};
+ shipments.push(s);closeModal("shipmentModal");e.target.reset();renderShipments("dashTable");renderShipments("shipmentTable");populateTracking();alert(`Shipment ${s.id} created successfully.`);
+}
+function createTask(e){
+ e.preventDefault();
+ tasks.push({id:Date.now(),name:document.getElementById("tName").value,shipment:document.getElementById("tShipment").value,assignee:document.getElementById("tAssignee").value,due:document.getElementById("tDue").value,priority:document.getElementById("tPriority").value,status:document.getElementById("tStatus").value,desc:document.getElementById("tDesc").value});
+ closeModal("taskModal");e.target.reset();renderTasks();alert("Task created successfully.");
+}
+function openDetail(id){
+ const s=shipments.find(x=>x.id===id);if(!s)return;
+ const st=tasks.filter(t=>t.shipment===id);
+ document.getElementById("detailTitle").textContent=`${s.id} — ${s.product}`;
+ document.getElementById("detailBody").innerHTML=`
+ <div class="detail">
+ <div class="detail-box"><small>Type</small><strong>${s.type}</strong></div><div class="detail-box"><small>Status</small><strong>${badge(s.status)}</strong></div>
+ <div class="detail-box"><small>Responsible</small><strong>${s.responsible}</strong></div><div class="detail-box"><small>Progress</small><strong>${s.progress}%</strong></div>
+ <div class="detail-box"><small>Supplier / Customer</small><strong>${s.party}</strong></div><div class="detail-box"><small>Origin</small><strong>${s.origin}</strong></div>
+ <div class="detail-box"><small>Destination</small><strong>${s.destination}</strong></div><div class="detail-box"><small>ETA</small><strong>${s.eta}</strong></div>
+ </div>
+ <h3 style="margin-top:24px">Shipment Tasks (${st.length})</h3>
+ ${st.length?st.map(t=>`<div class="task"><div><div class="task-title">${t.name}</div><div class="task-meta">${t.assignee} · Due ${t.due}</div></div><div>${badge(t.status)}</div></div>`).join(""):"<div class='empty'>No tasks linked to this shipment.</div>"}
+ `;
+ document.getElementById("detailModal").classList.add("show");
+}
+
+renderShipments("dashTable");
+renderDashboardTasks();
+renderDocuments();
+populateTracking();
+renderTracking();
+</script>
+</body>
+</html>
